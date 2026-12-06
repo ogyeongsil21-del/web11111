@@ -27,6 +27,21 @@
       </nav>
       <div class="topbar-actions">
         <a
+          class="btn btn-yellow btn-sm"
+          href="./dashboard.html"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="10" y2="10"></line>
+            <line x1="12" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="10" y2="14"></line>
+            <line x1="12" y1="14" x2="16" y2="14"></line>
+            <line x1="8" y1="18" x2="16" y2="18"></line>
+          </svg>
+          구독료 진단기
+        </a>
+        <a
           class="btn btn-coral btn-sm"
           href="./03_2026_영상소비트렌드_브리핑.pdf"
           download="03_2026_영상소비트렌드_브리핑.pdf"
@@ -109,28 +124,28 @@
 
       <!-- 핵심 4대 지표 카드 -->
       <div class="container kpi-grid">
-        <article class="kpi-card" data-target="91.4" data-suffix="%">
+        <article class="kpi-card clickable-kpi" data-target="91.4" data-suffix="%" data-jump="#ott" tabindex="0" role="button">
           <div class="kpi-label">OTT 이용률 (전체)</div>
           <div class="kpi-value coral"><span class="count-num">91.4</span>%</div>
           <div class="kpi-badge coral-bg">+2.3%p 상승</div>
           <p class="kpi-desc">국민 10명 중 9명 이상 시청</p>
         </article>
 
-        <article class="kpi-card" data-target="56.8" data-suffix="%">
+        <article class="kpi-card clickable-kpi" data-target="56.8" data-suffix="%" data-jump="#subscription" tabindex="0" role="button">
           <div class="kpi-label">유료 구독형 OTT</div>
           <div class="kpi-value sage"><span class="count-num">56.8</span>%</div>
           <div class="kpi-badge sage-bg">+2.6%p 상승</div>
           <p class="kpi-desc">월평균 지출 10,452원</p>
         </article>
 
-        <article class="kpi-card" data-target="71.9" data-suffix="%">
+        <article class="kpi-card clickable-kpi" data-target="71.9" data-suffix="%" data-jump="#shortform" tabindex="0" role="button">
           <div class="kpi-label">숏폼 '거의 매일' 시청</div>
           <div class="kpi-value navy"><span class="count-num">71.9</span>%</div>
           <div class="kpi-badge navy-bg">+5.9%p 상승</div>
           <p class="kpi-desc">하루 여러 번 시청 35.9%</p>
         </article>
 
-        <article class="kpi-card" data-target="74.5" data-suffix="%">
+        <article class="kpi-card clickable-kpi" data-target="74.5" data-suffix="%" data-jump="#strategy" tabindex="0" role="button">
           <div class="kpi-label">AI 숏폼 시청 경험</div>
           <div class="kpi-value coral"><span class="count-num">74.5</span>%</div>
           <div class="kpi-badge coral-bg">숏폼 이용자 기준</div>
@@ -302,6 +317,13 @@
                 </div>
                 <div class="compare-label">최대<br />지불의사</div>
               </div>
+              <div class="compare-col">
+                <div class="compare-val coral" id="mySpendVal">10,452원</div>
+                <div class="compare-bar-track">
+                  <div class="compare-bar my-spend-fill" id="mySpendBar" style="height: 62%;"></div>
+                </div>
+                <div class="compare-label">내 예상<br />월 지출</div>
+              </div>
             </div>
             <div class="insight-strip">
               <strong>핵심 인사이트:</strong> 월평균 실제 지출(10,452원)이 1개당 적정 구독료(7,442원)보다 <strong>3,010원 높아</strong>, 계정 공유·제휴할인·광고 요금제 확산
@@ -310,29 +332,29 @@
 
           <!-- 구독 비용 절감 3대 전략 + 인터랙티브 시뮬레이터 -->
           <div class="panel-card">
-            <h3>구독 비용 절감 3대 전략 &amp; 내 지출 진단</h3>
-            <div class="strategy-list">
-              <div class="strategy-item">
+            <h3>구독 비용 절감 3대 전략 &amp; 내 지출 진단 <small style="font-weight:500; font-size:0.78rem; color:var(--text-muted);">(카드를 클릭해 절감 적용)</small></h3>
+            <div class="strategy-list" id="strategyToggleList">
+              <button type="button" class="strategy-item strategy-toggle" data-saving="0.35" aria-pressed="false">
                 <div>
                   <strong>계정 공유 비율</strong>
                   <p>단독 이용 39.8% 대비 20.4%p 높아</p>
                 </div>
                 <span class="strategy-pct">60.2%</span>
-              </div>
-              <div class="strategy-item">
+              </button>
+              <button type="button" class="strategy-item strategy-toggle" data-saving="0.15" aria-pressed="false">
                 <div>
                   <strong>제휴·할인 이용</strong>
                   <p>유료 이용자 절반 이상 혜택 활용</p>
                 </div>
                 <span class="strategy-pct">54.9%</span>
-              </div>
-              <div class="strategy-item">
+              </button>
+              <button type="button" class="strategy-item strategy-toggle" data-saving="0.25" aria-pressed="false">
                 <div>
                   <strong>광고 요금제 이용</strong>
                   <p>이용자 중 87.5% 향후 유지 의향</p>
                 </div>
                 <span class="strategy-pct">35.9%</span>
-              </div>
+              </button>
             </div>
 
             <div class="simulator-box">
@@ -377,20 +399,21 @@
                 />
               </svg>
               <div class="donut-center">
-                <strong class="donut-pct">71.9%</strong>
-                <span>거의 매일 시청</span>
+                <strong class="donut-pct" id="donutPctText">71.9%</strong>
+                <span id="donutLabelText">거의 매일 시청</span>
               </div>
             </div>
             <div class="donut-reasons">
-              <div class="reason-pill"><strong>시청 이유 1</strong> '짧아서 부담 없음' <span>72.2%</span></div>
-              <div class="reason-pill"><strong>시청 이유 2</strong> '시간을 때우기 위해' <span>57.3% (+10.4%p)</span></div>
-              <div class="reason-pill"><strong>고빈도 시청</strong> 하루 여러 번 시청 <span>35.9%</span></div>
+              <button type="button" class="reason-pill active" data-pct="71.9" data-label="거의 매일 시청"><strong>시청 빈도</strong> '거의 매일' 시청 <span>71.9% (+5.9%p)</span></button>
+              <button type="button" class="reason-pill" data-pct="72.2" data-label="짧아서 부담 없음"><strong>시청 이유 1</strong> '짧아서 부담 없음' <span>72.2%</span></button>
+              <button type="button" class="reason-pill" data-pct="57.3" data-label="시간을 때우기 위해"><strong>시청 이유 2</strong> '시간을 때우기 위해' <span>57.3% (+10.4%p)</span></button>
+              <button type="button" class="reason-pill" data-pct="35.9" data-label="하루 여러 번 시청"><strong>고빈도 시청</strong> 하루 여러 번 시청 <span>35.9%</span></button>
             </div>
           </div>
 
           <!-- TOP 3 랭킹 -->
           <div class="shortform-rank-list">
-            <article class="rank-card">
+            <article class="rank-card active" data-sf-name="유튜브 쇼츠" data-sf-desc="숏폼 이용자의 93.7%가 이용하는 절대 강자로, 2025년(93.4%)에 이어 압도적 1위를 유지하고 있습니다." tabindex="0" role="button">
               <div class="rank-badge coral">1위</div>
               <div class="rank-info">
                 <div class="rank-title-row">
@@ -402,7 +425,7 @@
               </div>
             </article>
 
-            <article class="rank-card">
+            <article class="rank-card" data-sf-name="인스타그램 릴스" data-sf-desc="31.6%의 이용률로 2위를 기록하며, SNS 피드·스토리와 연계된 숏폼 소비의 핵심 축을 담당합니다." tabindex="0" role="button">
               <div class="rank-badge sage">2위</div>
               <div class="rank-info">
                 <div class="rank-title-row">
@@ -414,7 +437,7 @@
               </div>
             </article>
 
-            <article class="rank-card">
+            <article class="rank-card" data-sf-name="틱톡" data-sf-desc="2025년 21.1%에서 26.8%로 +5.7%p 급증하며 TOP 3 플랫폼 중 가장 가파른 성장세를 보였습니다." tabindex="0" role="button">
               <div class="rank-badge yellow">3위</div>
               <div class="rank-info">
                 <div class="rank-title-row">
@@ -425,6 +448,10 @@
                 <div class="progress-track"><div class="progress-fill navy-fill" style="width: 26.8%;"></div></div>
               </div>
             </article>
+
+            <div class="shortform-insight-box" id="shortformInsight" aria-live="polite">
+              <strong>유튜브 쇼츠:</strong> 숏폼 이용자의 93.7%가 이용하는 절대 강자로, 2025년(93.4%)에 이어 압도적 1위를 유지하고 있습니다.
+            </div>
           </div>
         </div>
       </div>
