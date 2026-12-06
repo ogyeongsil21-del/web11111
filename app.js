@@ -19,7 +19,45 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
     requestAnimationFrame(tick);
+
+    const jumpTarget = card.dataset.jump;
+    if (jumpTarget) {
+      const goToTarget = () => {
+        const el = document.querySelector(jumpTarget);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      };
+      card.addEventListener("click", goToTarget);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goToTarget();
+        }
+      });
+    }
   });
+
+  // 1-2. 스크롤 스파이 (현재 섹션 상단 메뉴 하이라이트)
+  const navLinks = document.querySelectorAll(".nav-links a[href^='#']");
+  const sections = Array.from(navLinks)
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+
+  if (sections.length && "IntersectionObserver" in window) {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = `#${entry.target.id}`;
+            navLinks.forEach((a) => {
+              a.classList.toggle("active", a.getAttribute("href") === id);
+            });
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    sections.forEach((sec) => spy.observe(sec));
+  }
 
   // 2. 모션그래픽 비디오 플레이어 인터랙션
   const video = document.getElementById("trendVideo");
@@ -242,36 +280,108 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   renderHabits("time");
 
-  // 5. 유료 구독 지출 시뮬레이터
+  // 5. 유료 구독 지출 시뮬레이터 + 절감 전략 토글 + 실시간 막대 그래프
   const spendSlider = document.getElementById("spendSlider");
   const simAmountText = document.getElementById("simAmountText");
   const simFeedback = document.getElementById("simFeedback");
+  const mySpendVal = document.getElementById("mySpendVal");
+  const mySpendBar = document.getElementById("mySpendBar");
+  const strategyToggles = document.querySelectorAll(".strategy-toggle");
 
-  const updateSimulator = (val) => {
-    if (!simAmountText || !simFeedback) return;
-    simAmountText.textContent = `${val.toLocaleString("ko-KR")}원`;
+  const calculateAndRenderSpend = () => {
+    if (!spendSlider || !simAmountText || !simFeedback) return;
+    const baseVal = parseInt(spendSlider.value, 10);
+
+    let discountRate = 0;
+    const activeNames = [];
+    strategyToggles.forEach((btn) => {
+      if (btn.classList.contains("active")) {
+        discountRate += parseFloat(btn.dataset.saving || "0");
+        const title = btn.querySelector("strong")?.textContent;
+        if (title) activeNames.push(title);
+      }
+    });
+    discountRate = Math.min(discountRate, 0.65);
+
+    const projected = Math.round(baseVal * (1 - discountRate));
+    simAmountText.textContent = `${baseVal.toLocaleString("ko-KR")}원`;
+
+    if (mySpendVal && mySpendBar) {
+      mySpendVal.textContent = `${projected.toLocaleString("ko-KR")}원`;
+      const pct = Math.min(Math.max((projected / 13719) * 100, 6), 100);
+      mySpendBar.style.height = `${pct.toFixed(0)}%`;
+    }
 
     const optimal = 7442;
     const avg = 10452;
     const maxWtp = 13719;
+    const appliedNote = activeNames.length
+      ? ` (${activeNames.join(" + ")} 적용 시 예상 <strong>${projected.toLocaleString("ko-KR")}원</strong>)`
+      : "";
 
-    if (val <= optimal) {
-      simFeedback.innerHTML = `1개당 적정 구독료(<strong>7,442원</strong>) 이하입니다! 계정 공유(60.2%)·제휴할인(54.9%) 등으로 매우 알뜰하게 소비 중입니다.`;
-    } else if (val <= avg) {
-      simFeedback.innerHTML = `월평균 실제 지출(<strong>10,452원</strong>)보다 <strong>${(avg - val).toLocaleString("ko-KR")}원</strong> 절약 중입니다. 적정 구독료(7,442원)와 비슷한 합리적 수준입니다.`;
-    } else if (val <= maxWtp) {
-      simFeedback.innerHTML = `월평균 지출(10,452원)보다 <strong>${(val - avg).toLocaleString("ko-KR")}원</strong> 높습니다. 광고 요금제(이용자 87.5% 유지 의향)나 제휴 할인을 검토해 보세요.`;
+    if (projected <= optimal) {
+      simFeedback.innerHTML = `1개당 적정 구독료(<strong>7,442원</strong>) 이하입니다!${appliedNote} 매우 알뜰하게 소비 중입니다.`;
+    } else if (projected <= avg) {
+      simFeedback.innerHTML = `월평균 실제 지출(<strong>10,452원</strong>)보다 <strong>${(avg - projected).toLocaleString("ko-KR")}원</strong> 절약 중입니다.${appliedNote}`;
+    } else if (projected <= maxWtp) {
+      simFeedback.innerHTML = `월평균 지출(10,452원)보다 <strong>${(projected - avg).toLocaleString("ko-KR")}원</strong> 높습니다.${appliedNote} 위 전략 카드를 눌러 절감 효과를 확인해 보세요.`;
     } else {
-      simFeedback.innerHTML = `최대 지불의사(<strong>13,719원</strong>)를 초과했습니다! 이용 빈도가 낮은 구독을 정리하고 계정 공유(60.2%)·광고 요금제(35.9%)를 활용하면 비용을 크게 줄일 수 있습니다.`;
+      simFeedback.innerHTML = `최대 지불의사(<strong>13,719원</strong>)를 초과했습니다!${appliedNote} 위 절감 전략 카드를 클릭해 예상 지출을 낮춰보세요.`;
     }
   };
 
   if (spendSlider) {
-    updateSimulator(parseInt(spendSlider.value, 10));
-    spendSlider.addEventListener("input", (e) => {
-      updateSimulator(parseInt(e.target.value, 10));
-    });
+    calculateAndRenderSpend();
+    spendSlider.addEventListener("input", calculateAndRenderSpend);
   }
+
+  strategyToggles.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const isActive = btn.classList.toggle("active");
+      btn.setAttribute("aria-pressed", String(isActive));
+      calculateAndRenderSpend();
+    });
+  });
+
+  // 5-2. 숏폼 도넛 차트 & TOP 3 인터랙션
+  const shortformDonut = document.getElementById("shortformDonut");
+  const donutPctText = document.getElementById("donutPctText");
+  const donutLabelText = document.getElementById("donutLabelText");
+  const reasonPills = document.querySelectorAll(".reason-pill");
+  const circumference = 2 * Math.PI * 76; // ~477.52
+
+  reasonPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const pct = parseFloat(pill.dataset.pct || "71.9");
+      const label = pill.dataset.label || "거의 매일 시청";
+      reasonPills.forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      if (shortformDonut) {
+        shortformDonut.style.strokeDashoffset = String(circumference * (1 - pct / 100));
+      }
+      if (donutPctText) donutPctText.textContent = `${pct.toFixed(1)}%`;
+      if (donutLabelText) donutLabelText.textContent = label;
+    });
+  });
+
+  const rankCards = document.querySelectorAll(".rank-card[data-sf-name]");
+  const shortformInsight = document.getElementById("shortformInsight");
+  rankCards.forEach((card) => {
+    const selectCard = () => {
+      rankCards.forEach((c) => c.classList.remove("active"));
+      card.classList.add("active");
+      if (shortformInsight) {
+        shortformInsight.innerHTML = `<strong>${card.dataset.sfName}:</strong> ${card.dataset.sfDesc}`;
+      }
+    };
+    card.addEventListener("click", selectCard);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectCard();
+      }
+    });
+  });
 
   // 6. 세대별 맞춤 전략 탭
   const genStrategies = {
